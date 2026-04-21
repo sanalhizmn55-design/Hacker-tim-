@@ -3,109 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DEVA CHACKER | Advanced Simulator</title>
+    <title>DEVA CHACKER | Terminal v4</title>
     <style>
-        /* Genel Stil Ayarları */
-        body, html {
-            background-color: #000;
-            color: #00ff41;
-            font-family: 'Courier New', Courier, monospace;
-            margin: 0; padding: 0;
-            overflow: hidden; height: 100%;
+        body, html { 
+            background-color: #000; color: #00ff41; 
+            font-family: 'Courier New', Courier, monospace; 
+            margin: 0; padding: 0; overflow: hidden; height: 100%; 
+        }
+        #matrix-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.2; }
+        
+        /* Splash Screen */
+        #splash-screen { 
+            position: fixed; width: 100%; height: 100%; 
+            display: flex; justify-content: center; align-items: center; 
+            z-index: 1000; background: black; animation: fadeOut 1s forwards 3s; 
+        }
+        .brand-name { 
+            font-size: 3.5rem; font-weight: bold; text-shadow: 0 0 20px #00ff41; 
+            border-right: 3px solid #00ff41; white-space: nowrap; overflow: hidden; 
+            width: 0; animation: typing 1.5s steps(12) forwards, blink 0.5s infinite; 
         }
 
-        /* Matrix Arka Plan Animasyonu */
-        #matrix-canvas {
-            position: fixed; top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: -1; opacity: 0.2;
+        /* Login & Dashboard */
+        .panel { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; text-align: center; }
+        input { 
+            background: rgba(0, 30, 0, 0.7); border: 1px solid #00ff41; color: #00ff41; 
+            padding: 15px; margin-top: 15px; outline: none; text-align: center; 
+            font-size: 1.1rem; width: 280px; 
         }
-
-        /* Başlangıç Animasyonu (Splash Screen) */
-        #splash-screen {
-            position: fixed; width: 100%; height: 100%;
-            display: flex; justify-content: center; align-items: center;
-            z-index: 1000; background: black;
-            animation: fadeOut 1.5s forwards 3.5s;
+        button { 
+            background: #00ff41; color: black; border: none; padding: 12px 30px; 
+            margin-top: 25px; cursor: pointer; font-weight: bold; font-size: 1.1rem; 
+            transition: 0.3s; box-shadow: 0 0 15px #00ff41; 
         }
-
-        .brand-name {
-            font-size: 3.5rem; font-weight: bold;
-            text-shadow: 0 0 20px #00ff41;
-            border-right: 3px solid #00ff41;
-            white-space: nowrap; overflow: hidden; width: 0;
-            animation: typing 2s steps(12) forwards, blink 0.5s infinite;
-        }
-
-        /* Login Ekranı */
-        .panel {
-            display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
-            height: 100vh; text-align: center;
-        }
-
-        input {
-            background: rgba(0, 30, 0, 0.7);
-            border: 1px solid #00ff41;
-            color: #00ff41; padding: 15px;
-            margin-top: 15px; outline: none;
-            text-align: center; font-size: 1.1rem; width: 280px;
-        }
-
-        button {
-            background: #00ff41; color: black;
-            border: none; padding: 12px 30px;
-            margin-top: 25px; cursor: pointer;
-            font-weight: bold; font-size: 1.1rem;
-            transition: 0.3s; box-shadow: 0 0 15px #00ff41;
-        }
-
         button:hover { box-shadow: 0 0 30px #00ff41; transform: scale(1.05); }
 
-        /* Dashboard Alanı */
         #dashboard { display: none; padding: 40px; position: relative; z-index: 10; }
-
-        .vip-header {
-            color: gold; font-size: 2.2rem;
-            text-shadow: 0 0 20px gold;
-            margin-bottom: 40px; text-align: center;
-        }
-
-        .action-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 25px; max-width: 1000px; margin: 0 auto;
-        }
-
-        .action-card {
-            border: 1px solid #00ff41; padding: 25px;
-            background: rgba(0, 20, 0, 0.5);
-            cursor: pointer; transition: 0.3s; text-align: center;
-        }
-
+        .vip-header { color: gold; font-size: 2.2rem; text-shadow: 0 0 20px gold; margin-bottom: 40px; text-align: center; }
+        
+        .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; max-width: 1000px; margin: 0 auto; }
+        .action-card { border: 1px solid #00ff41; padding: 25px; background: rgba(0, 20, 0, 0.5); cursor: pointer; transition: 0.3s; text-align: center; }
         .action-card:hover { background: rgba(0, 255, 65, 0.2); }
 
-        /* Sonuç Kutuları */
-        .result-box {
-            display: none; background: rgba(0,0,0,0.9);
-            border: 2px solid #00ff41; padding: 25px;
-            margin-top: 30px; max-width: 800px;
-            margin-left: auto; margin-right: auto;
-            line-height: 1.8;
+        .result-box { 
+            display: none; background: rgba(0,0,0,0.9); border: 2px solid #00ff41; 
+            padding: 25px; margin-top: 30px; max-width: 800px; 
+            margin-left: auto; margin-right: auto; line-height: 1.8; 
         }
-
         .error-red { border-color: #ff0000; color: #ff4d4d; }
 
-        /* Kırmızı Alarm Modu */
-        @keyframes panic { 0% { background: #000; } 50% { background: #400; } 100% { background: #000; } }
-        .panic-active { animation: panic 0.4s infinite; }
+        /* Panic Animations */
+        @keyframes panic { 0% { background: #000; } 50% { background: #600; } 100% { background: #000; } }
+        .panic-active { animation: panic 0.2s infinite !important; }
 
-        /* Animasyon Keyframeleri */
         @keyframes typing { from { width: 0 } to { width: 450px } }
         @keyframes blink { 50% { border-color: transparent } }
         @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
     </style>
 </head>
-<body onclick="enableAudio()">
+<body>
 
     <canvas id="matrix-canvas"></canvas>
 
@@ -116,57 +72,71 @@
     <div id="login-panel" class="panel">
         <h2 style="letter-spacing: 5px;">SİSTEME ERİŞİM İÇİN DOĞRULAMA</h2>
         <input type="text" id="username" placeholder="Kullanıcı Adı">
-        <button onclick="checkLogin()">VERİ TABANINA SIZ</button>
-        <p style="font-size: 0.8rem; margin-top: 15px; opacity: 0.6;">(Giriş yapmak için ekrana bir kez tıkla)</p>
+        <button onclick="checkLogin()">SİSTEME SIZ (SESLİ)</button>
     </div>
 
     <div id="dashboard">
         <div id="vip-msg"></div>
-        
         <div class="action-grid">
             <div class="action-card" onclick="runPhoneHack()">📱 Cihaz & Konum Sorgu</div>
             <div class="action-card" onclick="runCameraSim()">📷 Kamera Sızıntı Testi</div>
-            <div class="action-card" onclick="showGmailPanel()" style="grid-column: span 1;">📧 Gmail Bypass / Hack</div>
+            <div class="action-card" onclick="showGmailPanel()">📧 Gmail Bypass / Hack</div>
         </div>
-
         <div id="phone-res" class="result-box"></div>
-
         <div id="camera-res" class="result-box" style="text-align: center;">
             <div style="width: 100%; height: 200px; background: black; border: 1px solid red; display: flex; align-items: center; justify-content: center;">
                 <span style="color: red; font-weight: bold;">[BAĞLANTI REDDEDİLDİ: DONANIM KİLİDİ]</span>
             </div>
         </div>
-
         <div id="gmail-panel" class="result-box">
             <div style="text-align: center;">
-                <input type="text" id="target-mail" placeholder="Hedef Gmail" style="width: 80%;">
+                <input type="text" id="target-mail" placeholder="Hedef Gmail">
                 <br>
                 <button onclick="startFinalHack()">VERİYİ ÇEK</button>
             </div>
         </div>
-
         <div id="final-error" class="result-box error-red"></div>
     </div>
 
-    <audio id="audio-bg" loop src="https://www.soundjay.com/buttons/beep-01a.mp3"></audio>
-    <audio id="audio-alarm" src="https://www.soundjay.com/emergency/ambulance-siren-01.mp3"></audio>
-
     <script>
-        // Matrix Efekti Kodları
+        // Ses Sentezleme
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(freq, type, duration, vol = 0.1) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playWelcome() {
+            playSound(440, 'square', 0.1);
+            setTimeout(() => playSound(660, 'square', 0.1), 150);
+            setTimeout(() => playSound(880, 'square', 0.3), 300);
+        }
+
+        function playAlertSound() {
+            setInterval(() => {
+                if(document.body.classList.contains('panic-active')) {
+                    playSound(900, 'sawtooth', 0.2, 0.2);
+                    setTimeout(() => playSound(500, 'sawtooth', 0.2, 0.2), 250);
+                }
+            }, 500);
+        }
+
+        // Matrix Background
         const canvas = document.getElementById('matrix-canvas');
         const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*";
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         const fontSize = 16;
         const columns = canvas.width / fontSize;
         const drops = Array(Math.floor(columns)).fill(1);
-
         function drawMatrix() {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#00ff41";
-            ctx.font = fontSize + "px monospace";
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#00ff41"; ctx.font = fontSize + "px monospace";
             for (let i = 0; i < drops.length; i++) {
                 const text = letters.charAt(Math.floor(Math.random() * letters.length));
                 ctx.fillText(text, i * fontSize, drops[i] * fontSize);
@@ -176,72 +146,45 @@
         }
         setInterval(drawMatrix, 50);
 
-        // Sesleri Aktif Etme
-        let audioEnabled = false;
-        function enableAudio() { audioEnabled = true; }
-
-        // Login Fonksiyonu
         function checkLogin() {
             const user = document.getElementById('username').value.toLowerCase();
             if (user === 'enes deva') {
+                audioCtx.resume(); playWelcome();
                 document.getElementById('login-panel').style.display = 'none';
                 document.getElementById('dashboard').style.display = 'block';
                 document.getElementById('vip-msg').innerHTML = `<h1 class="vip-header">SİSTEME HOŞ GELDİNİZ, KURUCU ENES DEVA [VIP ACCESS]</h1>`;
-            } else {
-                alert("YETKİSİZ ERİŞİM! SADECE ENES DEVA GİREBİLİR.");
-            }
-        }
-
-        // Özellik Fonksiyonları
-        function hideBoxes() {
-            document.querySelectorAll('.result-box').forEach(b => b.style.display = 'none');
+            } else { alert("YETKİSİZ ERİŞİM!"); }
         }
 
         function runPhoneHack() {
-            hideBoxes();
-            const res = document.getElementById('phone-res');
-            res.style.display = 'block';
-            res.innerHTML = "Sinyal taranıyor...<br>IP: 176.234.xx.xxx Bulundu.<br>Konum: <b>Hatay / Dörtyol</b><br>Cihaz: iPhone (Apple Inc.)<br>Bağlantı Türü: 5G / Fiber";
+            playSound(300, 'sine', 0.1); hideAll();
+            const res = document.getElementById('phone-res'); res.style.display = 'block';
+            res.innerHTML = "IP Bulundu: 176.234.xx.xxx<br>Konum: <b>Hatay / Dörtyol</b><br>Cihaz: iPhone 15 Pro Max<br>Güvenlik: Zayıf";
         }
 
-        function runCameraSim() {
-            hideBoxes();
-            document.getElementById('camera-res').style.display = 'block';
-        }
-
-        function showGmailPanel() {
-            hideBoxes();
-            document.getElementById('gmail-panel').style.display = 'block';
-        }
+        function runCameraSim() { playSound(300, 'sine', 0.1); hideAll(); document.getElementById('camera-res').style.display = 'block'; }
+        function showGmailPanel() { playSound(300, 'sine', 0.1); hideAll(); document.getElementById('gmail-panel').style.display = 'block'; }
+        function hideAll() { document.querySelectorAll('.result-box').forEach(b => b.style.display = 'none'); }
 
         function startFinalHack() {
             const errorBox = document.getElementById('final-error');
-            hideBoxes();
-            errorBox.style.display = 'block';
-            errorBox.innerHTML = "Lütfen bekleyin... Veri paketleri çözülüyor (0/100)";
-
-            let progress = 0;
-            const timer = setInterval(() => {
-                progress += 20;
-                errorBox.innerHTML = `Lütfen bekleyin... Veri paketleri çözülüyor (${progress}/100)`;
-                if (progress >= 100) {
-                    clearInterval(timer);
-                    // Senin Özel Hata Mesajın
-                    errorBox.innerHTML = `
-                        <strong style="font-size:1.2rem;">[KRİTİK GÜVENLİK SIZINTISI]</strong><br><br>
-                        toprakkesmen07@gmail.com, gmail hesabı insan olduğu doğrulanmadığından / kullanılan iPhone/Apple cihazın yazılım güncellemesinin yapılması gerekli güvenlik tedbirlerinin gerektiği gibi ayarlanması ve bir başka IP adresi belirlenemeyen ikincil cihazın anti virüs taşıdığı belirlenmiştir. <br><br>
-                        Anti virüsün iptal edilmesi gereken uzman yazılımcılar tarafından destek istenmesi gereklidir, aksi takdirde Google Maps, Google Ads birincil ve ikincil telefonun IP adresini taşıyan tüm Gmail hesabını kapatabilir. Bu durumda bir daha kişilerin Gmail hesabı açmamasına neden olur. <br><br>
-                        <strong>Harici görüntülediğim iPhone kullanıcısının Gmail adresi:</strong> leylakesmen501@gmail.com
-                    `;
-                    
-                    // 8 Saniye Sonra Panik Alarmı Başlar
-                    setTimeout(() => {
-                        document.body.classList.add('panic-active');
-                        if (audioEnabled) document.getElementById('audio-alarm').play();
-                        errorBox.innerHTML += `<br><br><span style="color:yellow; font-size:1.5rem; display:block; text-align:center;">DİKKAT: CİHAZINIZ TERS SIZINTIYA UĞRADI! IP ADRESİNİZ GOOGLE ADS MERKEZİNE BİLDİRİLİYOR!</span>`;
-                    }, 8000);
-                }
-            }, 500);
+            hideAll(); errorBox.style.display = 'block';
+            errorBox.innerHTML = "Veri tabanına sızılıyor... Lütfen bekleyin...";
+            
+            setTimeout(() => {
+                errorBox.innerHTML = `
+                    <strong style="font-size:1.1rem;">[KRİTİK GÜVENLİK SIZINTISI]</strong><br><br>
+                    toprakkesmen07@gmail.com, gmail hesabı insan olduğu doğrulanmadığından / kullanılan iPhone/Apple cihazın yazılım güncellemesinin yapılması gerekli güvenlik tedbirlerinin gerektiği gibi ayarlanması ve bir başka IP adresi belirlenemeyen ikincil cihazın anti virüs taşıdığı belirlenmiştir. <br><br>
+                    Anti virüsün iptal edilmesi gereken uzman yazılımcılar tarafından destek istenmesi gereklidir, aksi takdirde Google Maps, Google Ads birincil ve ikincil telefonun IP adresini taşıyan tüm Gmail hesabını kapatabilir. Bu durumda bir daha kişilerin Gmail hesabı açmamasına neden olur. <br><br>
+                    <strong>Harici görüntülediğim iPhone kullanıcısının Gmail adresi:</strong> leylakesmen501@gmail.com
+                `;
+                
+                setTimeout(() => {
+                    document.body.classList.add('panic-active');
+                    playAlertSound();
+                    errorBox.innerHTML += `<br><br><span style="color:yellow; font-weight:bold; font-size:1.4rem;">DİKKAT: CİHAZINIZ TERS SIZINTIYA UĞRADI! VERİLER GOOGLE ADS MERKEZİNE İLETİLİYOR!</span>`;
+                }, 8000);
+            }, 2500);
         }
     </script>
 </body>
